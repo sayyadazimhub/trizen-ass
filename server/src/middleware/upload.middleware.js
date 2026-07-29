@@ -4,16 +4,23 @@ import fs from 'fs';
 import { sanitizeFilename } from '../utils/fileHelper.js';
 import env from '../config/env.js';
 
+const isVercel = process.env.VERCEL === '1';
+const basePath = isVercel ? '/tmp/uploads' : 'uploads';
+
 const UPLOAD_DIRS = {
-  PROFILE_PHOTO: 'uploads/profiles',
-  GOVERNMENT_ID: 'uploads/identity',
-  ADDRESS_PROOF: 'uploads/address-proof',
-  EXPERIENCE_CERTIFICATE: 'uploads/certificates',
-  OTHER: 'uploads/other',
+  PROFILE_PHOTO: `${basePath}/profiles`,
+  GOVERNMENT_ID: `${basePath}/identity`,
+  ADDRESS_PROOF: `${basePath}/address-proof`,
+  EXPERIENCE_CERTIFICATE: `${basePath}/certificates`,
+  OTHER: `${basePath}/other`,
 };
 
 Object.values(UPLOAD_DIRS).forEach((dir) => {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  try {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  } catch (err) {
+    console.warn(`Note: Skipping directory creation for ${dir} (expected on Vercel)`);
+  }
 });
 
 const ALLOWED_MIMES = [
